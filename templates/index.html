@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSan Pad Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+body, html{margin:0;padding:0;height:100%;font-family:'Poppins',sans-serif;overflow:hidden;background:#ffe4f0;}
+.main-container{display:flex; flex-direction:row; justify-content:center; align-items:flex-start; min-height:100vh; width:100%; padding:20px; position:relative;}
+.emoji-bg{position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; overflow:hidden;}
+.emoji{position:absolute;font-size:24px;animation:float 10s linear infinite; opacity:0.5;}
+@keyframes float{0%{transform:translateY(100vh) rotate(0deg);}50%{transform:translateY(50vh) rotate(180deg);}100%{transform:translateY(-10vh) rotate(360deg);}}
+
+/* Layout */
+.container{display:flex; flex-direction:row; gap:20px; z-index:1; position:relative; width:100%; max-width:1200px;}
+.left-column{display:flex; flex-direction:column; gap:20px; width:45%;}
+#chatbox{width:45%; display:flex; flex-direction:column; gap:10px;}
+
+/* Envelope-style card */
+.card{
+  background:#fff0f5; border-radius:15px; padding:25px; position:relative;
+  box-shadow:0 8px 20px rgba(255,100,150,0.3); animation:floatCard 6s ease-in-out infinite;
+  overflow:hidden; min-height:120px;
+}
+.card::before{
+  content:''; position:absolute; top:0; left:0; width:100%; height:20px;
+  background:linear-gradient(135deg,#ff9cc1 0%,#ffb3d9 100%);
+  clip-path: polygon(0 100%,50% 0,100% 100%);
+}
+.card::after{
+  content:''; position:absolute; top:20px; left:0; width:100%; height:2px; background:rgba(200,0,100,0.2);
+}
+.data-title{font-size:24px;font-weight:700;color:#c2185b;margin-bottom:10px;}
+.data-value{font-size:36px;font-weight:bold;color:#d63384;}
+.status{margin-top:8px;font-size:28px;font-weight:600;color:#555;}
+@keyframes floatCard{0%{transform:translateY(0);}50%{transform:translateY(-8px);}100%{transform:translateY(0);}}
+
+/* Chat Paper Style */
+.chat-message{background:#fff;padding:15px 20px;border-radius:15px;margin:6px 0;max-width:80%;position:relative; box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+.chat-message.you{align-self:flex-end;background:#ffd6e8;}
+.chat-message.ai{align-self:flex-start;background:#ffe4f0;}
+#chat-messages{display:flex; flex-direction:column; max-height:500px; overflow-y:auto; padding:10px; background:rgba(255,255,255,0.2); border-radius:15px;}
+#chat-input{display:flex;}
+#chat-input input{flex:1;padding:10px;border-radius:12px;border:1px solid #ccc;font-size:16px;}
+#chat-input button{margin-left:6px;padding:10px 15px;border:none;background:#d63384;color:white;border-radius:12px;cursor:pointer;font-weight:bold;}
+
+@media(max-width:768px){.container{flex-direction:column;align-items:center;}.left-column,#chatbox{width:90%;}}
+</style>
+</head>
+<body>
+<div class="emoji-bg" id="emojiBg"></div>
+
+<div class="main-container">
+  <div class="container">
+    <div class="left-column">
+      <!-- Flow Card -->
+      <div class="card">
+        <div class="data-title">Flow Intensity</div>
+        <div class="data-value" id="flowValue">--%</div>
+        <div class="status" id="statusEmoji">⏳ Waiting for sensor data...</div>
+      </div>
+
+      <!-- Affirmation Card -->
+      <div class="card" id="affirmationBox">💖 You are strong, beautiful, and capable!</div>
+
+      <!-- Diet Card -->
+      <div class="card" id="dietBox">🥗 Eat iron-rich foods and stay hydrated.</div>
+
+      <!-- Book Recommendations -->
+      <div class="card" id="bookBox">📚 Recommended books will appear here...</div>
+    </div>
+
+    <!-- Chatbot Column -->
+    <div id="chatbox">
+      <div id="chat-messages"></div>
+      <div id="chat-input">
+        <input type="text" id="userInput" placeholder="Ask about diet, cramps, odor, books...">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Floating emojis
+const emojis=['😌','🙂','🥱','💧','🩸','⚠️','💤','😖','🤢','💦'];
+const emojiBg=document.getElementById('emojiBg');
+for(let i=0;i<50;i++){
+  const span=document.createElement('span');
+  span.classList.add('emoji');
+  span.style.left=Math.random()*100+'vw';
+  span.style.animationDuration=(5+Math.random()*10)+'s';
+  span.style.fontSize=(16+Math.random()*30)+'px';
+  span.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  emojiBg.appendChild(span);
+}
+
+// Flow simulation
+let lastAlert='';
+function updateUI(flow){
+  const flowValue=document.getElementById('flowValue');
+  const statusEmoji=document.getElementById('statusEmoji');
+  const affirmBox=document.getElementById('affirmationBox');
+  flowValue.textContent=flow+"%";
+  if(flow<30){statusEmoji.textContent="😌 Relaxed"; affirmBox.style.opacity=1;}
+  else if(flow<70){statusEmoji.textContent="🙂 Normal"; affirmBox.style.opacity=1;}
+  else{statusEmoji.textContent="🥱 High Flow / Pain"; affirmBox.style.opacity=1;
+    if(lastAlert!=='high'){lastAlert='high';Swal.fire({title:"High Flow ⚠️",text:"Rest, hydrate, consult doctor if needed.",icon:"warning",confirmButtonColor:"#d63384"});}
+  }
+}
+function fetchData(){let flow=Math.floor(Math.random()*101);updateUI(flow);}
+setInterval(fetchData,5000);fetchData();
+
+// Chatbot logic
+const chatResponses={
+  diet:"💡 Eat light, iron-rich foods, fruits, stay hydrated.",
+  rest:"💤 Rest properly and avoid heavy activity.",
+  cramps:"😖 Apply warm compress, gentle exercise, hydrate.",
+  odor:"💦 Maintain hygiene; change pads regularly.",
+  books:"📚 Recommended: 'The Confidence Code', 'Girl, Wash Your Face', 'You Are a Badass'",
+};
+function sendMessage(){
+  const input=document.getElementById('userInput');
+  const msg=input.value.trim(); if(!msg) return;
+  const chat=document.getElementById('chat-messages');
+  chat.innerHTML+=`<div class="chat-message you"><b>You:</b> ${msg}</div>`; input.value=''; chat.scrollTop=chat.scrollHeight;
+
+  let reply="Sorry, I cannot respond right now.";
+  for(const key in chatResponses){
+    if(msg.toLowerCase().includes(key)){reply=chatResponses[key]; break;}
+  }
+  setTimeout(()=>{chat.innerHTML+=`<div class="chat-message ai"><b>AI:</b> ${reply}</div>`; chat.scrollTop=chat.scrollHeight;},500);
+}
+
+// Rotate affirmations
+const affirmations=["💖 You are strong, beautiful, and capable!","🌸 Take deep breaths, you are doing amazing!","✨ Your body is amazing, love it today!","💗 Stay positive, rest well, and hydrate!","🌺 You are resilient and powerful!"];
+function rotateAffirmations(){document.getElementById('affirmationBox').textContent=affirmations[Math.floor(Math.random()*affirmations.length)];}
+setInterval(rotateAffirmations,7000);
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

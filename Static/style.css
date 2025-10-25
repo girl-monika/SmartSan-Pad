@@ -1,0 +1,25 @@
+/* Floating & pulsing Affirmation Card */
+.affirmation-box{
+  background:rgba(255,255,255,0.85); border-radius:25px; padding:25px;text-align:center;
+  box-shadow:0 10px 25px rgba(255,150,200,0.3); font-size:18px; color:#c2185b;
+  font-weight:600; animation:floatAffirm 6s ease-in-out infinite;
+}
+
+@keyframes floatAffirm{
+  0% {transform: translateY(0) scale(1);}
+  50% {transform: translateY(-8px) scale(1.02);}
+  100% {transform: translateY(0) scale(1);}
+}
+
+.pulse-high{
+  animation: pulseHigh 1s ease-in-out infinite;
+}
+
+@keyframes pulseHigh{
+  0% {transform: translateY(0) scale(1);}
+  25% {transform: translateY(-5px) scale(1.05);}
+  50% {transform: translateY(0) scale(1);}
+  75% {transform: translateY(-5px) scale(1.05);}
+  100% {transform: translateY(0) scale(1);}
+}
+
